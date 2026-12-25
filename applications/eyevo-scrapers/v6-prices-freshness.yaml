@@ -29,7 +29,7 @@ data:
     if old:
         text = ("\u274c Prices in the apps are old: " + ", ".join(old) + ".\n"
                 "To do: is the Mac Studio on and logged in? If yes, give this to an agent: workflow v6-publish-prices, "
-                "docs/operations/k3s-scrapers.md.")
+                "docs/operations/scheduled-jobs.md.")
         print(text)
         token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
         if token and chat:

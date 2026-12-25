@@ -3,7 +3,7 @@
 Scrapers of the Eyevo app (repo VegaPunkLabs/pokemontcg) as containers from GHCR
 (`ghcr.io/vegapunklabs/eyevo-<scraper>`, linux/arm64 + amd64), on the 4 GB nodes
 `node1` / `worker2` only. The full runbook (inventory, cutover, rollback, logs) is
-`docs/operations/k3s-scrapers.md` in that repo.
+`docs/operations/scheduled-jobs.md` in that repo.
 
 | Workload | What | State |
 |---|---|---|
