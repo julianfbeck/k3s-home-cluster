@@ -7,7 +7,7 @@ Scrapers of the Eyevo app (repo VegaPunkLabs/pokemontcg) as containers from GHCR
 
 | Workload | What | State |
 |---|---|---|
-| CronJob `v6-prices-freshness` | 11:00 Berlin: Telegram if the v6 manifest's prices were not refreshed today (the v6 price jobs themselves run as launchd agents on the Mac mini, not here: they peak at about 3 GB) | active |
+| CronJob `v6-prices-freshness` | 11:00 Berlin: Telegram when the apps' prices are 3 days old, then weekly (the price jobs themselves run on the Mac Studio, not here) | active |
 | CronJob `tcgplayer` | TCGplayer batch scraper, Berlin times, quiet hours 04–10 | suspended until cutover |
 
 Deploys: the app repo's workflow `scraper-images.yml` builds on push and sets the new
