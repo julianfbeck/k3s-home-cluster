@@ -1,7 +1,7 @@
-# Independent watchdog for the scheduled v6 price publish (launchd agent sh.eyevo.v6.daily-prices on
-# the Mac mini since 2026-11-21). Reads the public manifest only; Telegram when a catalog's
-# prices day is not today's (UTC) by 11:00 Berlin, i.e. the 03:40 run did not publish (mini off or
-# not logged in after a reboot, job refused). No credentials besides the Telegram bot.
+# Independent watchdog for the nightly price publish of the Eyevo apps (GitHub workflow v6-publish-prices
+# on the Mac Studio). Reads the public manifest only. The workflow's own alarm reports failed runs; this
+# one speaks up when prices are 3 days old for whatever reason (nothing ran at all, the Mac is off), then
+# once a week until they are fresh. No credentials besides the Telegram bot.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -12,19 +12,24 @@ data:
     import datetime, json, os, sys, urllib.parse, urllib.request
     URL = "https://data.eyevo.app/eyevo/v6/manifest.json"
     req = urllib.request.Request(URL + "?ts=" + str(int(datetime.datetime.now().timestamp())), headers={"User-Agent": "eyevo-watchdog/1.0"})
-    problems = []
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    old = []
     try:
         m = json.load(urllib.request.urlopen(req, timeout=30))
-        today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
         days = {c: (v.get("prices") or {}).get("day") for c, v in m["catalogs"].items()}
-        for c, d in sorted(days.items()):
-            if not d or d < today:
-                problems.append(f"{c} prices day {d}")
         print("prices days:", days, "today:", today)
+        for c, d in sorted(days.items()):
+            age = (today - datetime.date.fromisoformat(d)).days if d else 3
+            if age >= 3 and (age - 3) % 7 == 0:
+                old.append(f"{c} from {d}")
     except Exception as e:
-        problems.append(f"manifest not readable: {e}")
-    if problems:
-        text = "Eyevo v6 prices not refreshed today: " + "; ".join(problems) + ". Check the v6 jobs on the Mac mini: make -C infrastrucutre status-v6-mini / logs-v6-mini (runbook docs/operations/k3s-scrapers.md)."
+        # A manifest that cannot be read once is the network; the apps' own errors show the rest.
+        print("manifest not readable:", e)
+        sys.exit(1)
+    if old:
+        text = ("\u274c Prices in the apps are old: " + ", ".join(old) + ".\n"
+                "To do: is the Mac Studio on and logged in? If yes, give this to an agent: workflow v6-publish-prices, "
+                "docs/operations/scheduled-jobs.md.")
         print(text)
         token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
         if token and chat:
